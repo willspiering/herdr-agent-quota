@@ -1,0 +1,10 @@
+
+ > Summarize this week's notes into a short changelog.
+
+ ## This week
+
+ - Checkout: coupon codes, applied before tax
+ - Orders API: faster history for large accounts
+ - Uploads: size checked before reading the file
+
+ Saved to CHANGELOG.md under "Unreleased".

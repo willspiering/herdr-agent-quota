@@ -1,0 +1,11 @@
+
+ > Review the open pull request for the image upload change.
+
+ Two things worth fixing before it merges:
+
+ 1. Uploads over 10 MB are rejected after the whole file is read.
+    Checking Content-Length first avoids reading it at all.
+ 2. The thumbnail job retries forever on a corrupt file. A cap of
+    three attempts matches the other jobs in queue.ts.
+
+ Everything else reads well. Tests pass locally.
