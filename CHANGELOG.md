@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A read due before Herdr's window existed (a cold start) failed on the missing
+  `window()` and left that strip copy stuck, never reading again until the
+  mod reloaded. It now waits for the window and reads on the next tick.
 - Grok Bot is its own provider: its weekly included usage, read from Cursor's
   `GetSandUsageStatus` with the Cursor sign-in (as Omarchy's agents panel
   does). It used to be an unnamed "Week" row under Cursor, which no longer
