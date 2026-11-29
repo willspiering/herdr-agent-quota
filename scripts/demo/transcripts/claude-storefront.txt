@@ -1,0 +1,15 @@
+
+ > Add a coupon field to the checkout summary and cover it with tests.
+
+ * Reading src/checkout/Summary.tsx
+ * Reading src/checkout/pricing.ts
+
+ The summary already totals line items in pricing.ts, so the coupon
+ belongs there: one discount step before tax, and the field only
+ passes the code through.
+
+ * Editing src/checkout/pricing.ts        +24 -3
+ * Editing src/checkout/Summary.tsx       +31 -6
+ * Writing src/checkout/pricing.test.ts   +58
+
+ * Running npm test -- pricing

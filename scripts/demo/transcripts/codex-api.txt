@@ -1,0 +1,13 @@
+
+ > Find why /v2/orders is slow when a customer has many orders.
+
+ * Ran rg "findOrders" src
+ * Read src/orders/repository.ts
+ * Ran EXPLAIN on the orders query
+
+ The query sorts every order before paginating, and there is no
+ index on (customer_id, created_at). Adding the index and moving
+ the limit into the query brings it from 1.8 s to 40 ms on the
+ seed data.
+
+ Apply the migration and the repository change?

@@ -73,6 +73,10 @@ export function tick(view, cx, { force = false, looking = false } = {}) {
   const reason = schedule({ now, control, hasData: Boolean(data), force, looking,
     working: live.some(a => a.status === "working"), finished: view.finishedAt > 0, resetDue: resetDue(data, control, now) });
   if (!reason) return;
+  // Before Herdr's first frame there is no window, so no platform to find sign-ins by. Claim
+  // nothing and let the next tick read: a read started now would fail and strand this copy.
+  const platform = appWindow()?.platform;
+  if (!platform) return;
   const sweep = needsSweep(control, now, reason);
   const ids = sweep ? null : targets(data, get("discovered") ?? [], live);
   view.pending = true;
@@ -98,7 +102,7 @@ export function tick(view, cx, { force = false, looking = false } = {}) {
     const grants = {};
     const keychain = id => (grants[id] ??= { allowed: before.has(id) || reason === "manual", granted: false, denied: false });
     // Native reads use Herdr's fetch and file reads; each request races this task's own timer.
-    const io = { exec, fetch: (url, init) => fetch(url, init), readTextFile, home, platform: appWindow().platform, adapters: ADAPTERS, keychain,
+    const io = { exec, fetch: (url, init) => fetch(url, init), readTextFile, home, platform, adapters: ADAPTERS, keychain,
       sleep: ms => new Promise(resolve => { cx.timer.after(ms, () => resolve()); }) };
     try {
       result = await collect(io, Date.now(), ids, now + READ_MS);

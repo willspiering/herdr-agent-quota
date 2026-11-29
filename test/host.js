@@ -97,7 +97,7 @@ export function cappedExec(runner, { cap = EXEC_CAP_MS, onStop = () => {} } = {}
   });
 }
 
-export async function createHost({ nextCommand = () => new Promise(() => {}), mode = "dashboard", data = null, live = [], installed = [], paneList = [], spaceList = [], runtime = {}, runner, sharedState, clock, source: inputSource, coreModule = core, collectorModule = collector, execCap = EXEC_CAP_MS, layoutTree = null, adapters = [], files = {}, fetcher = async () => { throw Error("No network in tests"); } } = {}) {
+export async function createHost({ nextCommand = () => new Promise(() => {}), mode = "dashboard", data = null, live = [], installed = [], paneList = [], spaceList = [], runtime = {}, runner, sharedState, clock, source: inputSource, coreModule = core, collectorModule = collector, execCap = EXEC_CAP_MS, layoutTree = null, adapters = [], files = {}, fetcher = async () => { throw Error("No network in tests"); }, appWindow = () => ({ platform: "macos" }) } = {}) {
   const state = sharedState ?? { [`${core.PREFIX}.data`]: copy(data), [`${core.PREFIX}.discovered`]: copy(installed) };
   const properties = { mode, ...runtime };
   const tasks = [], spawns = [], timers = [], overlays = [], commands = [], writes = [], sharedReads = [], reads = { agents: 0, spaces: 0 }, renders = { requested: 0 };
@@ -128,7 +128,7 @@ export async function createHost({ nextCommand = () => new Promise(() => {}), mo
     layout: () => copy(layoutTree),
   };
   // Native providers are off unless a test supplies its own, and nothing reaches the network.
-  const deps = { ...constructors, ...api, ...coreModule, ...collectorModule, ADAPTERS: adapters, ICONS, fetch: fetcher, home: () => "/home/tester", appWindow: () => ({ platform: "macos" }), Date: clock ? class extends Date { static now() { return clock.now; } } : Date };
+  const deps = { ...constructors, ...api, ...coreModule, ...collectorModule, ADAPTERS: adapters, ICONS, fetch: fetcher, home: () => "/home/tester", appWindow, Date: clock ? class extends Date { static now() { return clock.now; } } : Date };
   // main.js and its view modules, joined into one function body (scripts/view-bundle.mjs).
   const code = await bundleView(inputSource);
   const AgentQuota = new Function(...Object.keys(deps), `${code}\nreturn AgentQuota;`)(...Object.values(deps));

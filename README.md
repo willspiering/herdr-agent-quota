@@ -10,6 +10,14 @@ It reads the sign-ins already on this computer, the ones your agents use, and
 asks each provider's own usage service. It never refreshes a token, never
 stores one, and never makes an inference request.
 
+![Herdr with the Agent quota dashboard open beside a terminal: Claude, Codex and Grok limits with reset countdowns and the agents using each](docs/images/overview.png)
+
+The status-bar strip:
+
+![The quota strip: Claude and Codex five-hour and weekly meters](docs/images/strip.png)
+
+<sub>Screenshots use made-up projects, agents and readings (`npm run screenshots`).</sub>
+
 ## Supported providers and systems
 
 Each provider is read from where its own app or CLI keeps its sign-in:
@@ -101,6 +109,15 @@ Used or Left, the dashboard layout, colors, the redline, and which providers
 and limits show, and where. Changes apply immediately with a live preview. A
 hidden provider keeps its limit choices for when you show it again.
 
+| Overview | Settings |
+| --- | --- |
+| ![The dashboard's Overview: a redline warning for Codex, then Claude, Codex and Grok with their limits and agents](docs/images/dashboard.png) | ![The dashboard's Settings: strip style, used or left, dashboard layout, colors and redline](docs/images/settings.png) |
+
+With `npm run setup:headers`, each agent's pane header shows its provider's
+limits:
+
+![A pane header showing Claude's five-hour and weekly use](docs/images/headers.png)
+
 On macOS, a background read never raises a Keychain prompt. If the dashboard
 asks for a Keychain approval, press Refresh once and allow access; the mod
 remembers that the grant works, never the secret itself. A GitHub CLI keyring
@@ -147,7 +164,17 @@ npm test
 npm run typecheck   # against the installed Herdr's declarations
 npm run check       # Herdr's own mod check
 npm run benchmark
+npm run screenshots # the README's images, from made-up data (below)
 ```
+
+`npm run screenshots` opens a second, throwaway Herdr window with its own home
+folder, herdr-core session and HOME, so none of your spaces, terminals or
+sign-ins can appear. Its mod reads fixed Claude, Codex and Grok readings
+(`scripts/demo/providers.js`, nothing fetched) and its agents are stand-ins
+that print a made-up transcript (`scripts/demo/`). It writes
+`docs/images/*.png` and removes the window and its files when done (`--keep`
+leaves it open). It needs ImageMagick for the crops; on Hyprland it floats and
+sizes only the demo window.
 
 [AGENTS.md](AGENTS.md) maps the code. [PRODUCT.md](PRODUCT.md) and
 [DESIGN.md](DESIGN.md) describe what the mod is for and how it looks;

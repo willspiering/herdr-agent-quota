@@ -192,3 +192,19 @@ test("native: a dashboard reads itself only when no strip claimed the read it as
   assert.equal(runs.length, 1);
   assert.equal(alone.state[`${PREFIX}.control`].reason, "look");
 });
+
+// ── A read before Herdr's first frame: window() is null ──
+
+test("a tick before the window exists claims nothing, and the next tick reads", async () => {
+  let shown = null;
+  const runs = [];
+  const host = await createHost({ mode: "strip", appWindow: () => shown, adapters: [{ id: "codex", label: "Codex", read: async () => { runs.push("codex"); return codex; } }] });
+  host.view.tick(host.cx, { force: true });
+  assert.equal(host.state[`${PREFIX}.control`]?.busyUntil, undefined, "no claim without a window");
+  assert.equal(host.view.pending, false, "the copy is not left reading");
+  shown = { platform: "linux" };
+  host.view.tick(host.cx, { force: true });
+  await host.tasks.at(-1)(host.cx);
+  assert.deepEqual(runs, ["codex"]);
+  assert.ok(host.state[`${PREFIX}.data`]?.providers.some(p => p.id === "codex"));
+});
